@@ -224,7 +224,7 @@ export function startField(canvas: HTMLCanvasElement) {
   });
   document.documentElement.addEventListener('pointerleave', () => { hovering = false; });
   document.addEventListener('click', (e) => {
-    if (swapping() || overUi(e.target)) return;
+    if (reduceMotion.matches || swapping() || overUi(e.target)) return;
     setPointer(e);
     const d = planetDir();
     if (d) rip.set([...d, time], (ri++ % RIP) * 4);
@@ -304,8 +304,9 @@ export function startField(canvas: HTMLCanvasElement) {
     gl.drawArrays(gl.POINTS, 0, PN);
   }
 
+  let frameId = 0;
   function frame(now: number) {
-    const dt = Math.min(last ? (now - last) / 1000 : 0, 1 / 20) * (reduceMotion.matches ? 0.25 : 1);
+    const dt = Math.min(last ? (now - last) / 1000 : 0, 1 / 20);
     last = now;
     time += dt;
     spin += dt * (0.06 + ndc[0] * 0.04);
@@ -315,11 +316,17 @@ export function startField(canvas: HTMLCanvasElement) {
     hover += ((d ? 1 : 0) - hover) * 0.1;
     stepWyrm(dt, d ? hoverDir : null);
     draw();
-    requestAnimationFrame(frame);
+    frameId = requestAnimationFrame(frame);
   }
 
   // drawn straight away (resize draws), so the first paint already has the planet
   new ResizeObserver(resize).observe(canvas);
   resize();
-  requestAnimationFrame(frame);
+  function syncMotion() {
+    cancelAnimationFrame(frameId);
+    last = 0;
+    if (!reduceMotion.matches) frameId = requestAnimationFrame(frame);
+  }
+  reduceMotion.addEventListener('change', syncMotion);
+  syncMotion();
 }

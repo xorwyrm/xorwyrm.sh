@@ -4,7 +4,7 @@
   --body: #a9a5c8;
   --soft: #9b97bc;
   --pre: #8f8bb0;
-  --dim: #6d6993;
+  --dim: #928eb4;
   --faint: #4f4c74;
   --rule: #23203d;
   --mint: #7fd8b4;
@@ -36,10 +36,10 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-/* type scales with the window: 14px on small screens, about 18px on a 2000px-wide one */
-html { font-size: clamp(14px, min(0.9vw, 1.7vh), 20px); background: var(--bg); }
+/* type scales with the window: 16px on small screens, about 18px on a 2000px-wide one */
+html { font-size: clamp(100%, min(0.9vw, 1.7vh), 125%); background: var(--bg); }
 body {
-  min-height: 100svh;
+  position: relative; min-height: 100svh;
   color: var(--body);
   font: 1rem/1.75 "IBM Plex Sans", "Arrow", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -79,16 +79,20 @@ h1, h2, p { margin: 0; font-weight: 400; }
   position: relative; min-height: 100svh; display: flex; flex-direction: column;
   padding: 2.1rem clamp(1.25rem, 8.4vw, 11rem) 3.6rem; /* bottom matches the header, so centring is exact */
 }
-.top { display: flex; justify-content: space-between; align-items: baseline; font-size: .86rem; }
+.top { display: flex; flex-wrap: wrap; gap: .25rem .8rem; justify-content: space-between; align-items: baseline; font-size: .96rem; }
 .home { color: var(--ink); font-weight: 500; }
 .home:hover { color: var(--mint); }
-.top nav { display: flex; gap: 1.15rem; }
+.top nav { display: flex; flex-wrap: wrap; gap: 1.15rem; }
 .top nav a { color: var(--dim); }
 .top nav a:hover { color: var(--ink); }
 .top nav a.on { color: var(--mint); }
 /* each page's content is centred on the planet; the page fade covers the change in height */
 .stage { flex: 1; display: flex; flex-direction: column; }
-.main { width: min(30rem, 100%); margin-block: auto; padding-block: 2.5rem; user-select: text; }
+.main { overflow-wrap: anywhere; width: min(27rem, 100%); margin-block: auto; padding-block: 2.5rem; user-select: text; }
+
+@media (min-width: 760px) and (orientation: landscape) {
+  .main { max-width: 42vw; }
+}
 
 /* page changes: the old content fades out, then the new content fades in with a small rise.
    they don't overlap, so the two pages never show at once. with JS, Astro's router swaps the
@@ -120,19 +124,19 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .intro em { font-style: normal; font-weight: 500; color: var(--ink); }
 /* the arrow link under a page's text (home, 404). text has half its line-height above and
    below; the pixel words don't, so text-to-text gaps take that back off to look the same */
-.more { display: inline-block; margin-top: calc(var(--gap) - .35rem); font-size: .86rem; color: var(--dim); }
+.more { display: inline-block; margin-top: calc(var(--gap) - .35rem); font-weight: 500; color: var(--ink); }
 .more:hover { color: var(--mint); }
 
 /* other pages */
 .hello .word { display: block; }
-.title { font-size: 4.4rem; margin-bottom: var(--gap); }
+.title { font-size: min(4.4rem, 10vw); margin-bottom: var(--gap); }
 
 /* projects */
 .proj { display: block; padding: .6rem 0; }
 .proj:first-child, .rows .row:first-child { padding-top: 0; }
 /* the whole project is the link; its name is underlined like the links page's links */
 .proj .name { font-size: 1.07rem; font-weight: 500; color: var(--ink); }
-.proj .pd { display: block; font-size: .9rem; line-height: 1.6; color: var(--soft); margin-top: .2rem; }
+.proj .pd { display: block; font-size: .94rem; line-height: 1.6; color: var(--soft); margin-top: .2rem; }
 .proj:hover .name { color: var(--mint); text-decoration-color: var(--mint); }
 
 /* links */
@@ -146,6 +150,7 @@ h1, h2, p { margin: 0; font-weight: 400; }
    positions come from PixelWord.astro, in em. without JS it shows as letters, and clicking
    flips it with the word's checkbox */
 .word input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; pointer-events: none; }
+.word:has(input:focus-visible) { outline: 2px solid var(--mint); outline-offset: 5px; }
 .word {
   position: relative; cursor: pointer;
   /* --snap: snapWord's nudge to whole screen pixels (Window.astro). a scale, not a new font
@@ -188,15 +193,21 @@ h1, h2, p { margin: 0; font-weight: 400; }
   .word:has(input:not(:checked)) .sq > * { fill: var(--mint); transition-delay: calc(var(--d) + 100ms); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hello * { transition-delay: 0s !important; transition-duration: .01s !important; }
+  .hello * { transition: none !important; }
 }
 
 /* narrow: the planet becomes a horizon at the bottom */
 @media (max-width: 760px) {
-  .page { padding: 1.4rem 1.25rem 1.6rem; }
+  .page { padding: 1.4rem min(1.25rem, 6vw) 1.6rem; }
   .top nav { gap: .9rem; }
   .main { padding-block: 2.5rem 1.5rem; }
-  .hero .word { font-size: 4.6rem; }
-  .title { font-size: 3.6rem; }
+  .hero .word { font-size: min(4.6rem, 30vw); }
+  .title { font-size: min(3.6rem, 18vw); }
   .rows .row { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* Keep the horizon below the text, even when the page needs to scroll. */
+@media (width < 760px), (orientation: portrait) {
+  #field, .still { position: absolute; top: auto; bottom: 0; height: 100svh; }
+  .page { padding-bottom: 34vw; }
 }

@@ -33,8 +33,12 @@ const pages = [
     <meta name="theme-color" content="#0d0b1c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
-      // returning visitors who've decoded the name see it as letters straight away (see main.ts)
-      try { if (localStorage.getItem('name') === 'bit') document.documentElement.dataset.name = 'bit'; } catch {}
+      // Honour an explicit choice, otherwise skip the first-visit animation for reduced motion.
+      let savedName;
+      try { savedName = localStorage.getItem('name'); } catch {}
+      if (savedName === 'bit' || (savedName !== 'binary' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        document.documentElement.dataset.name = 'bit';
+      }
       // a pixel word's squares are drawn with crisp edges (global.css), so their sizes have to
       // be whole screen pixels or some come out a pixel bigger than others: the letters' pitch
       // (by scaling the whole word, under half a screen pixel per letter pixel), and the binary's

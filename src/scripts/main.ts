@@ -68,22 +68,32 @@ function storedName() {
 function setName(decoded: boolean) {
   if (decoded) document.documentElement.dataset.name = 'bit';
   else delete document.documentElement.dataset.name;
+  document.querySelectorAll<HTMLInputElement>('.word input').forEach(t => { t.checked = !decoded; });
   try { localStorage.setItem(NAME_KEY, decoded ? 'bit' : 'binary'); } catch { /* storage blocked */ }
 }
 
 // every pixel word (the name, the page titles) shares the one state. each word is a label for
 // a hidden checkbox, which is what the no-JS toggle runs on; here it just reports the click
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let decodeTimer = 0;
 function setupWords() {
   clearTimeout(decodeTimer);
   const toggles = document.querySelectorAll<HTMLInputElement>('.word input');
-  toggles.forEach((t) => t.addEventListener('change', () => {
-    clearTimeout(decodeTimer);
-    setName(document.documentElement.dataset.name !== 'bit');
-  }));
-  // first visit: decode on its own. someone who has switched it back to binary keeps binary
-  if (toggles.length && storedName() === null) {
+  toggles.forEach((t) => {
+    t.checked = document.documentElement.dataset.name !== 'bit';
+    t.addEventListener('change', () => {
+      clearTimeout(decodeTimer);
+      setName(!t.checked);
+    });
+  });
+  if (toggles.length && storedName() === null && !reducedMotion.matches) {
     decodeTimer = window.setTimeout(() => { if (storedName() === null) setName(true); }, DECODE_AFTER);
   }
 }
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches && storedName() === null) {
+    clearTimeout(decodeTimer);
+    setName(true);
+  }
+});
 document.addEventListener('astro:page-load', setupWords);
